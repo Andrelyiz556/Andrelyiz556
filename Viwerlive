@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ViewerLite — Plataforma grátis de lives</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1320;--accent:#06b6d4;--muted:#94a3b8;--glass:rgba(255,255,255,0.03)}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;background:linear-gradient(180deg,var(--bg),#071024);color:#e6eef8}
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);backdrop-filter:blur(4px)}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:800}
+    .title{font-size:18px}
+    nav{display:flex;gap:10px;align-items:center}
+    button, .btn{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:10px;color:inherit;cursor:pointer}
+    .btn-primary{background:linear-gradient(90deg,var(--accent),#7c3aed);border:0;padding:9px 14px;color:#041023}
+    main{display:grid;grid-template-columns:320px 1fr 320px;gap:18px;padding:18px}
+    /* left sidebar */
+    .sidebar{background:var(--card);border-radius:12px;padding:12px}
+    .search{display:flex;gap:8px}
+    input.search{flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .stream-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+    .stream-card{display:flex;gap:10px;padding:10px;background:var(--glass);border-radius:10px;align-items:center}
+    .thumb{width:64px;height:48px;background:#082036;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted)}
+    .stream-info{flex:1}
+    .stream-title{font-weight:600}
+    .muted{color:var(--muted);font-size:13px}
+    /* center */
+    .stage{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:14px;border-radius:12px}
+    .player{background:#000;border-radius:8px;height:360px;display:flex;align-items:center;justify-content:center;color:var(--muted);position:relative;overflow:hidden}
+    .controls{display:flex;gap:8px;align-items:center;margin-top:10px}
+    .chat{height:360px;background:var(--card);border-radius:8px;padding:10px;display:flex;flex-direction:column}
+    .chat-messages{flex:1;overflow:auto;padding-right:6px}
+    .chat-input{display:flex;gap:8px;margin-top:8px}
+    textarea{resize:none;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    /* right sidebar */
+    .card{background:var(--card);border-radius:12px;padding:12px}
+    .center-row{display:flex;align-items:center;gap:12px}
+    .big-points{font-size:28px;font-weight:700}
+    footer{padding:18px;text-align:center;color:var(--muted)}
+    @media(max-width:1000px){main{grid-template-columns:1fr;}
+      .sidebar,.right{order:2}
+      .stage{order:1}
+      .right{order:3}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">VL</div>
+      <div>
+        <div class="title">ViewerLite</div>
+        <div class="muted">Tudo grátis — sem VIP, sem loja</div>
+      </div>
+    </div>
+    <nav>
+      <div class="muted">Conecte-se com um usuário (apenas local)</div>
+      <button id="btnLogin" class="btn">Entrar</button>
+    </nav>
+  </header>
+
+  <main>
+    <aside class="sidebar">
+      <div class="center-row">
+        <input id="search" class="search" placeholder="Procurar streamers..." />
+        <button id="btnRefresh" class="btn">Atualizar</button>
+      </div>
+
+      <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+        <strong>Streamers online</strong>
+        <span class="muted" id="onlineCount">0</span>
+      </div>
+
+      <div class="stream-list" id="streamList">
+        <!-- cards gerados por JS -->
+      </div>
+
+      <div style="margin-top:14px;text-align:center;color:var(--muted);font-size:13px">Plataforma gratuita — sem compras, sem anúncios embutidos.</div>
+    </aside>
+
+    <section>
+      <div class="stage card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <strong id="nowTitle">Nenhuma live selecionada</strong>
+            <div class="muted" id="nowStreamer">—</div>
+          </div>
+          <div class="muted">Pontos ganhados ao assistir (salvo localmente)</div>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:12px">
+          <div style="flex:1">
+            <div class="player" id="player">
+              <div id="playerPlaceholder">Selecione uma live para assistir</div>
+              <video id="fakeVideo" style="display:none;width:100%;height:100%;object-fit:cover" autoplay muted loop>
+                <source src="" />
+              </video>
+            </div>
+            <div class="controls">
+              <button id="btnWatch" class="btn btn-primary">Assistir</button>
+              <button id="btnFollow" class="btn">Seguir</button>
+              <button id="btnShare" class="btn">Compartilhar</button>
+              <div style="margin-left:auto" class="muted">Visitas: <span id="visitCount">0</span></div>
+            </div>
+          </div>
+
+          <div style="width:320px">
+            <div class="chat card">
+              <div style="font-weight:700">Chat da live</div>
+              <div class="chat-messages" id="chatMessages">
+                <div class="muted">Log do chat (local) — mensagens não são públicas.</div>
+              </div>
+              <div class="chat-input">
+                <textarea id="chatInput" rows="2" placeholder="Escreva uma mensagem..."></textarea>
+                <button id="btnSendChat" class="btn">Enviar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px" class="card">
+        <strong>Como funciona</strong>
+        <ol class="muted">
+          <li>Cadastre um nome (apenas local).</li>
+          <li>Escolha uma live e clique em "Assistir" — pontos serão adicionados enquanto você estiver na página assistindo.</li>
+          <li>Tudo é gratuito — pontos salvos no seu navegador (localStorage).</li>
+        </ol>
+      </div>
+    </section>
+
+    <aside class="right">
+      <div class="card" style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="muted">Usuário</div>
+            <div id="userName">Convidado</div>
+          </div>
+          <div style="text-align:right">
+            <div class="muted">Pontos</div>
+            <div class="big-points" id="userPoints">0</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button id="btnResetPoints" class="btn">Resetar pontos</button>
+          <button id="btnExport" class="btn">Exportar (JSON)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>Top local</strong>
+        <div id="leaderboard" style="margin-top:8px" class="muted">Nenhum dado ainda</div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    Criado com ❤️ — grátis e sem lojas. Teste localmente: salve como <code>viewerlite.html</code> e abra no navegador.
+  </footer>
+
+  <script>
+    // Dados de exemplo (você pode editar ou expandir)
+    const sampleStreamers = [
+      {id: 's1', name: 'AlexPlays', title: 'Zombies — mapa novo', viewers: 420, lang:'pt-BR'},
+      {id: 's2', name: 'LauraGames', title: 'FTW: Speedrun', viewers: 230, lang:'pt-BR'},
+      {id: 's3', name: 'StreamerBR', title: 'Chat joga comigo', viewers: 120, lang:'pt-BR'},
+      {id: 's4', name: 'NoobMaster', title: 'Treino de aim', viewers: 60, lang:'pt-BR'}
+    ];
+
+    // Estado
+    let current = null;
+    let watching = false;
+    let watchInterval = null;
+    const POINTS_PER_SECOND = 1; // ajustável
+
+    // Utilitários de storage
+    function getStore(){
+      return JSON.parse(localStorage.getItem('viewerlite')||'{}');
+    }
+    function saveStore(s){
+      localStorage.setItem('viewerlite', JSON.stringify(s));
+    }
+
+    function ensureUser(){
+      const s = getStore();
+      if(!s.user){ s.user = {name: 'Convidado', points:0}; saveStore(s);} 
+      return s.user;
+    }
+
+    // Monta lista de streamers
+    function renderStreamList(filter=''){
+      const list = document.getElementById('streamList'); list.innerHTML='';
+      const data = sampleStreamers.filter(x=>x.name.toLowerCase().includes(filter.toLowerCase())||x.title.toLowerCase().includes(filter.toLowerCase()));
+      document.getElementById('onlineCount').innerText = data.length;
+      data.forEach(s=>{
+        const el = document.createElement('div'); el.className='stream-card';
+        el.innerHTML = `
+          <div class='thumb'>LIVE</div>
+          <div class='stream-info'>
+            <div class='stream-title'>${s.name}</div>
+            <div class='muted'>${s.title} • ${s.viewers} espectadores</div>
+          </div>
+          <div>
+            <button class='btn' data-id='${s.id}'>Abrir</button>
+          </div>
+        `;
+        list.appendChild(el);
+      });
+      // ligando botões
+      list.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>openStream(b.dataset.id)));
+    }
+
+    function openStream(id){
+      const s = sampleStreamers.find(x=>x.id===id);
+      if(!s) return;
+      current = s;
+      document.getElementById('nowTitle').innerText = s.title;
+      document.getElementById('nowStreamer').innerText = s.name + ' • ' + s.lang;
+      document.getElementById('visitCount').innerText = (parseInt(localStorage.getItem('visit-'+s.id) || '0') + 1);
+      // show placeholder change
+      const ph = document.getElementById('playerPlaceholder'); ph.innerText = 'Preview da live: ' + s.name;
+      // stop current watching when switching
+      stopWatching();
+    }
+
+    function startWatching(){
+      if(!current){ alert('Selecione uma live primeiro.'); return; }
+      if(watching) return;
+      watching = true;
+      document.getElementById('btnWatch').innerText = 'Parar';
+
+      // incrementar visitas persistentes
+      const key = 'visit-'+current.id;
+      localStorage.setItem(key, String(parseInt(localStorage.getItem(key)||'0')+1));
+
+      watchInterval = setInterval(()=>{
+        const s = getStore();
+        s.user.points = (s.user.points || 0) + POINTS_PER_SECOND;
+        saveStore(s);
+        updateUI();
+      }, 1000);
+    }
+    function stopWatching(){
+      if(!watching) return;
+      watching = false;
+      clearInterval(watchInterval); watchInterval=null;
+      document.getElementById('btnWatch').innerText = 'Assistir';
+    }
+
+    function updateUI(){
+      const s = ensureUser();
+      document.getElementById('userName').innerText = s.name;
+      document.getElementById('userPoints').innerText = (s.points||0);
+      // leaderboard basic using localStorage users map
+      const store = getStore();
+      const board = store.leaderboard || [{name:s.name,points:s.points||0}];
+      // merge/update current user
+      const found = board.find(x=>x.name===s.name);
+      if(found) found.points = s.points||0; else board.push({name:s.name,points:s.points||0});
+      board.sort((a,b)=>b.points-a.points);
+      store.leaderboard = board.slice(0,10);
+      saveStore(store);
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard(){
+      const store = getStore();
+      const board = store.leaderboard || [];
+      const el = document.getElementById('leaderboard');
+      if(board.length===0) el.innerHTML = '<div class="muted">Nenhum dado ainda</div>';
+      else el.innerHTML = board.map((u,i)=>`<div style="padding:6px;border-bottom:1px solid rgba(255,255,255,0.02)">${i+1}. <strong>${u.name}</strong> — ${u.points} pts</div>`).join('');
+    }
+
+    // Chat local (apenas demo)
+    function sendChat(){
+      const t = document.getElementById('chatInput'); const msg = t.value.trim(); if(!msg) return; t.value='';
+      const user = ensureUser();
+      const el = document.createElement('div'); el.style.padding='6px 0'; el.innerHTML = `<strong>${user.name}:</strong> ${escapeHtml(msg)}`;
+      document.getElementById('chatMessages').appendChild(el);
+      // scroll
+      const cm = document.getElementById('chatMessages'); cm.scrollTop = cm.scrollHeight;
+    }
+
+    function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    // Login local (apenas para demonstrar)
+    document.getElementById('btnLogin').addEventListener('click',()=>{
+      const name = prompt('Digite o nome que deseja usar (salvo localmente):', ensureUser().name || 'Convidado');
+      if(!name) return; const s = getStore(); s.user = s.user || {}; s.user.name = name; s.user.points = s.user.points || 0; saveStore(s); updateUI();
+    });
+
+    document.getElementById('btnWatch').addEventListener('click',()=>{ if(watching) stopWatching(); else startWatching(); });
+    document.getElementById('btnSendChat').addEventListener('click',sendChat);
+    document.getElementById('chatInput').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); sendChat(); } });
+    document.getElementById('btnRefresh').addEventListener('click',()=>renderStreamList(document.getElementById('search').value));
+    document.getElementById('search').addEventListener('input',e=>renderStreamList(e.target.value));
+    document.getElementById('btnFollow').addEventListener('click',()=>{ if(!current){alert('Selecione uma live');return;} alert('Seguiu ' + current.name + ' (operação local)'); });
+    document.getElementById('btnShare').addEventListener('click',()=>{ if(!current){alert('Selecione uma live');return;} navigator.clipboard && navigator.clipboard.writeText(window.location.href + '#stream=' + current.id).then(()=>alert('Link copiado!')); });
+
+    document.getElementById('btnResetPoints').addEventListener('click',()=>{
+      if(!confirm('Resetar seus pontos locais?')) return; const s = getStore(); s.user.points=0; saveStore(s); updateUI();
+    });
+    document.getElementById('btnExport').addEventListener('click',()=>{
+      const s = getStore(); const blob = new Blob([JSON.stringify(s,null,2)],{type:'application/json'}); const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='viewerlite-data.json'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    // init
+    renderStreamList(); updateUI();
+
+    // detect hash param to auto-open stream
+    window.addEventListener('load',()=>{
+      const h = location.hash.replace('#','');
+      if(h.startsWith('stream=')){ const id = h.split('=')[1]; setTimeout(()=>openStream(id),300); }
+    });
+  </script>
+</body>
+</html>
